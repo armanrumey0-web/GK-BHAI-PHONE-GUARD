@@ -1,0 +1,14 @@
+name = "gk-bhai-phone-guard-api"
+main = "src/index.js"
+compatibility_date = "2026-12-23"
+
+[vars]
+APP_NAME = "GK-BHAI PHONE GUARD"
+API_VERSION = "1.0.0"
+ENVIRONMENT = "production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gk-bhai-phone-guard-db"
+database_id = "REPLACE_WITH_REAL_DATABASE_ID"
+migrations_dir = "migrations"

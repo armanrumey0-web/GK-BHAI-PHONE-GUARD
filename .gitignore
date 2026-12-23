@@ -1,0 +1,29 @@
+# Android build
+.gradle/
+build/
+app/build/
+local.properties
+
+# Signing credentials
+*.jks
+*.keystore
+keystore.properties
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Cloudflare secrets
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
