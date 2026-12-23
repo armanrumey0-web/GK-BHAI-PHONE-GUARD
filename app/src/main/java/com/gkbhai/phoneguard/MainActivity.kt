@@ -4,210 +4,445 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Navy = Color(0xFF071426)
-private val CardBlue = Color(0xFF10243D)
-private val AccentBlue = Color(0xFF3B82F6)
-private val SafeGreen = Color(0xFF22C55E)
-private val Muted = Color(0xFF9CAFC5)
+private val AppBlack = Color(0xFF050505)
+private val CardBlack = Color(0xFF151515)
+private val Orange = Color(0xFFFF7900)
+private val Muted = Color(0xFFAAAAAA)
+private val White = Color(0xFFF5F5F5)
+private val AlertRed = Color(0xFFFF3838)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PhoneGuardDashboard()
+            GKPhoneGuardApp()
         }
     }
 }
 
 @Composable
-fun PhoneGuardDashboard() {
+fun GKPhoneGuardApp() {
+    var selectedTab by remember { mutableStateOf("Home") }
+    var selectedFeature by remember { mutableStateOf("") }
     var autoDefense by remember { mutableStateOf(false) }
 
     MaterialTheme {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Navy
-        ) {
+        Scaffold(
+            containerColor = AppBlack,
+            bottomBar = {
+                NavigationBar(
+                    containerColor = Color(0xFF101010),
+                    contentColor = Orange
+                ) {
+                    listOf("Home", "Security", "Status", "About").forEach { tab ->
+                        NavigationBarItem(
+                            selected = selectedTab == tab,
+                            onClick = {
+                                selectedTab = tab
+                                selectedFeature = ""
+                            },
+                            icon = {
+                                Text(
+                                    when (tab) {
+                                        "Home" -> "⌂"
+                                        "Security" -> "◈"
+                                        "Status" -> "▥"
+                                        else -> "ⓘ"
+                                    },
+                                    fontSize = 22.sp
+                                )
+                            },
+                            label = { Text(tab) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Orange,
+                                selectedTextColor = Orange,
+                                indicatorColor = Color(0xFF302015),
+                                unselectedIconColor = Muted,
+                                unselectedTextColor = Muted
+                            )
+                        )
+                    }
+                }
+            }
+        ) { padding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(padding)
+                    .background(AppBlack)
                     .verticalScroll(rememberScrollState())
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = 18.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                Column {
-                    Text(
-                        "GK-BHAI",
-                        color = AccentBlue,
-                        fontSize = 27.sp,
-                        fontWeight = FontWeight.Bold
+                Header()
+
+                when (selectedTab) {
+                    "Home" -> {
+                        if (selectedFeature.isEmpty()) {
+                            SecurityScore()
+                            PhoneStatus()
+                            AutoDefense(autoDefense) {
+                                autoDefense = it
+                            }
+
+                            SectionTitle("MANUAL DEFENSE")
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FeatureCard(
+                                    "⌕",
+                                    "Security Scan",
+                                    "Device security checks",
+                                    Modifier.weight(1f)
+                                ) { selectedFeature = "Security Scan" }
+
+                                FeatureCard(
+                                    "◎",
+                                    "Global Threat Intelligence",
+                                    "Global threat information",
+                                    Modifier.weight(1f)
+                                ) { selectedFeature = "Global Threat Intelligence" }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FeatureCard(
+                                    "▤",
+                                    "Security Reports",
+                                    "View security reports",
+                                    Modifier.weight(1f)
+                                ) { selectedFeature = "Security Reports" }
+
+                                FeatureCard(
+                                    "☁",
+                                    "Cloud Connection",
+                                    "Cloud service status",
+                                    Modifier.weight(1f)
+                                ) { selectedFeature = "Cloud Connection" }
+                            }
+
+                            AlertCard()
+                            Footer()
+                        } else {
+                            FeatureDetails(selectedFeature) {
+                                selectedFeature = ""
+                            }
+                        }
+                    }
+
+                    "Security" -> {
+                        SecurityScore()
+                        PhoneStatus()
+                        AutoDefense(autoDefense) {
+                            autoDefense = it
+                        }
+                        AlertCard()
+                    }
+
+                    "Status" -> {
+                        SectionTitle("SYSTEM STATUS")
+                        StatusItem("Cloud Connection", "Not connected")
+                        StatusItem("Security Scan", "Not assessed")
+                        StatusItem("Threat Intelligence", "Not connected")
+                        StatusItem("Protection Status", "Not configured")
+                    }
+
+                    "About" -> {
+                        SectionTitle("ABOUT GK-BHAI")
+                        StatusItem("Application", "GK-BHAI PHONE GUARD")
+                        StatusItem("Version", "1.0.0")
+                        StatusItem("Platform", "Android")
+                        StatusItem("Development", "In progress")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Header() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("⬡", color = Orange, fontSize = 48.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "GK-BHAI",
+                color = White,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "PHONE GUARD",
+                color = Orange,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "GLOBAL MOBILE SECURITY SYSTEM",
+                color = Muted,
+                fontSize = 10.sp
+            )
+        }
+        Text("⚙", color = White, fontSize = 27.sp)
+    }
+}
+
+@Composable
+fun SecurityScore() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(245.dp)
+                .border(8.dp, Orange, CircleShape)
+                .padding(12.dp)
+                .border(2.dp, Color(0xFF713400), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("⬡", color = Orange, fontSize = 34.sp)
+                Text(
+                    "—",
+                    color = White,
+                    fontSize = 66.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "SECURITY SCORE",
+                    color = White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "NOT ASSESSED",
+                    color = Orange,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        Text(
+            "Score will appear after real security checks.",
+            color = Muted,
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+    }
+}
+
+@Composable
+fun PhoneStatus() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = CardBlack,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Orange)
+    ) {
+        Row(
+            modifier = Modifier.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("⬡", color = Orange, fontSize = 35.sp)
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(
+                    "PHONE SECURITY STATUS",
+                    color = White,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Protection is not configured",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AutoDefense(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = CardBlack,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF713400))
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "▌  AUTO DEFENSE",
+                    color = White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = White,
+                        checkedTrackColor = Orange,
+                        uncheckedThumbColor = Muted
                     )
-                    Text(
-                        "PHONE GUARD",
-                        color = Color.White,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "GLOBAL MOBILE SECURITY SYSTEM",
-                        color = Muted,
-                        fontSize = 10.sp
-                    )
-                }
+                )
+            }
+            Text(
+                if (enabled) "Demo enabled — real protection is not active."
+                else "Demo control only — real protection is not active.",
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
+    }
+}
 
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CardBlue),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "SECURITY OVERVIEW",
-                            color = Muted,
-                            fontSize = 12.sp
-                        )
-                        Text(
-                            "Protection is not configured",
-                            color = Color.White,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "Connect cloud services and configure defense to begin.",
-                            color = Muted,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
+@Composable
+fun SectionTitle(title: String) {
+    Text(
+        "▌ $title",
+        color = White,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold
+    )
+}
 
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CardBlue),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            "AUTO DEFENSE",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                if (autoDefense) "Enabled" else "Disabled",
-                                color = if (autoDefense) SafeGreen else Muted,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Switch(
-                                checked = autoDefense,
-                                onCheckedChange = { autoDefense = it }
-                            )
-                        }
-                        Text(
-                            "Demo control only. Real protection is not active yet.",
-                            color = Muted,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
+@Composable
+fun FeatureCard(
+    symbol: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(145.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(18.dp),
+        color = CardBlack,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Color(0xFF713400)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(symbol, color = Orange, fontSize = 30.sp)
+            Text(
+                title,
+                color = White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp
+            )
+            Text(
+                subtitle,
+                color = Muted,
+                fontSize = 10.sp
+            )
+        }
+    }
+}
 
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CardBlue),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            "MANUAL DEFENSE",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        OutlinedButton(
-                            onClick = {},
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Security Scan")
-                        }
-                        OutlinedButton(
-                            onClick = {},
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Threat Intelligence")
-                        }
-                        OutlinedButton(
-                            onClick = {},
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Security Reports")
-                        }
-                    }
-                }
-
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CardBlue),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "CLOUD CONNECTION",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "Not connected",
-                            color = Muted
-                        )
-                        Text(
-                            "Cloud backend setup is pending.",
-                            color = Muted,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-
+@Composable
+fun AlertCard() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xFF1B1010),
+        border = androidx.compose.foundation.BorderStroke(1.dp, AlertRed)
+    ) {
+        Row(
+            modifier = Modifier.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("⚠", color = AlertRed, fontSize = 30.sp)
+            Spacer(Modifier.width(16.dp))
+            Column {
                 Text(
                     "SECURITY ALERTS",
-                    color = Color.White,
+                    color = White,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     "No security alerts available.",
                     color = Muted,
-                    fontSize = 12.sp
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    "GK-BHAI PHONE GUARD • VERSION 1.0.0",
-                    color = Muted,
-                    fontSize = 10.sp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    fontSize = 11.sp
                 )
             }
         }
     }
+}
+
+@Composable
+fun StatusItem(title: String, value: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = CardBlack,
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title, color = White, fontWeight = FontWeight.Bold)
+            Text(value, color = Orange, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+fun FeatureDetails(feature: String, onBack: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            "‹  BACK",
+            color = Orange,
+            modifier = Modifier.clickable { onBack() }
+        )
+        SectionTitle(feature.uppercase())
+        StatusItem("Current Status", "Not configured")
+        Text(
+            "This feature is under development. It will only report results from supported Android APIs and connected cloud services.",
+            color = Muted,
+            fontSize = 13.sp
+        )
+    }
+}
+
+@Composable
+fun Footer() {
+    Text(
+        "GK-BHAI PHONE GUARD • VERSION 1.0.0",
+        color = Muted,
+        fontSize = 10.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp)
+    )
 }
