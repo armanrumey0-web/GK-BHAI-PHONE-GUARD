@@ -27,3 +27,6 @@ __pycache__/
 *.tmp
 *.log
 .DS_Store
+
+# Downloaded build artifacts
+build-download/
