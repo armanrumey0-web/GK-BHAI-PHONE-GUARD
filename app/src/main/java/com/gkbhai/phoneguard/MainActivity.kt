@@ -170,7 +170,7 @@ fun GKPhoneGuardApp() {
                     "About" -> {
                         SectionTitle("ABOUT MALWARE ANALYSTS")
                         StatusItem("Application", "MALWARE ANALYSTS")
-                        StatusItem("Version", "1.1.0")
+                        StatusItem("Version", "1.2.0")
                         StatusItem("Platform", "Android")
                         StatusItem("Development", "In progress")
                     }
@@ -517,7 +517,7 @@ fun FeatureDetails(feature: String, onBack: () -> Unit) {
 @Composable
 fun Footer() {
     Text(
-        "MALWARE ANALYSTS • VERSION 1.1.0",
+        "MALWARE ANALYSTS • VERSION 1.2.0",
         color = Muted,
         fontSize = 10.sp,
         textAlign = TextAlign.Center,

@@ -1,0 +1,13 @@
+name: Cloudflare Validation
+'on':
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check cloud-backend/src/index.js
+      - run: python -c "import sqlite3,pathlib; c=sqlite3.connect(':memory:'); [c.executescript(p.read_text()) for p in sorted(pathlib.Path('cloud-backend/migrations').glob('*.sql'))]; print('SQL MIGRATIONS: PASS')"
