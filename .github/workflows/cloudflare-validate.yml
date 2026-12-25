@@ -1,5 +1,5 @@
 name: Cloudflare Validation
-'on':
+on:
   workflow_dispatch:
 jobs:
   validate:
