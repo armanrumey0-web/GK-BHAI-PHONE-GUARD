@@ -10,5 +10,5 @@ ENVIRONMENT = "production"
 [[d1_databases]]
 binding = "DB"
 database_name = "gk-bhai-phone-guard-db"
-database_id = "REPLACE_WITH_REAL_DATABASE_ID"
+database_id = "903dc926-a6da-41f2-bec6-398bb1e364fb"
 migrations_dir = "migrations"
