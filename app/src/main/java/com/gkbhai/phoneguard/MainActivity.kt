@@ -1,6 +1,10 @@
 package com.gkbhai.phoneguard
 
 import android.os.Bundle
+import android.app.KeyguardManager
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -16,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -163,9 +168,9 @@ fun GKPhoneGuardApp() {
                     }
 
                     "About" -> {
-                        SectionTitle("ABOUT GK-BHAI")
-                        StatusItem("Application", "GK-BHAI PHONE GUARD")
-                        StatusItem("Version", "1.0.0")
+                        SectionTitle("ABOUT MALWARE ANALYSTS")
+                        StatusItem("Application", "MALWARE ANALYSTS")
+                        StatusItem("Version", "1.1.0")
                         StatusItem("Platform", "Android")
                         StatusItem("Development", "In progress")
                     }
@@ -191,7 +196,7 @@ fun Header() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "PHONE GUARD",
+                "MALWARE ANALYSTS",
                 color = Orange,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold
@@ -416,6 +421,75 @@ fun StatusItem(title: String, value: String) {
     }
 }
 
+
+data class DeviceAuditResult(
+    val secureLockConfigured: Boolean,
+    val developerOptionsEnabled: Boolean,
+    val androidVersion: String,
+    val apiLevel: Int
+)
+
+fun runDeviceSecurityAudit(context: Context): DeviceAuditResult {
+    val keyguardManager =
+        context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+
+    val developerOptionsEnabled = Settings.Global.getInt(
+        context.contentResolver,
+        Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
+        0
+    ) == 1
+
+    return DeviceAuditResult(
+        secureLockConfigured = keyguardManager.isDeviceSecure,
+        developerOptionsEnabled = developerOptionsEnabled,
+        androidVersion = Build.VERSION.RELEASE ?: "Unknown",
+        apiLevel = Build.VERSION.SDK_INT
+    )
+}
+
+@Composable
+fun DeviceSecurityAudit() {
+    val context = LocalContext.current
+    var result by remember { mutableStateOf<DeviceAuditResult?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Basic device configuration checks", color = Muted, fontSize = 13.sp)
+
+        Button(
+            onClick = { result = runDeviceSecurityAudit(context) },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Orange,
+                contentColor = AppBlack
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("RUN SECURITY CHECK", fontWeight = FontWeight.Bold)
+        }
+
+        val audit = result
+        if (audit == null) {
+            StatusItem("Scan Status", "No scan has been run yet")
+        } else {
+            StatusItem(
+                "Secure Screen Lock",
+                if (audit.secureLockConfigured) "Configured" else "Not detected"
+            )
+            StatusItem(
+                "Developer Options",
+                if (audit.developerOptionsEnabled) "Enabled — review if needed" else "Disabled"
+            )
+            StatusItem("Android Version", audit.androidVersion)
+            StatusItem("API Level", audit.apiLevel.toString())
+        }
+
+        Text(
+            "Basic configuration check only; this is not a malware scan or full protection assessment.",
+            color = Muted,
+            fontSize = 13.sp
+        )
+    }
+}
+
 @Composable
 fun FeatureDetails(feature: String, onBack: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -425,19 +499,25 @@ fun FeatureDetails(feature: String, onBack: () -> Unit) {
             modifier = Modifier.clickable { onBack() }
         )
         SectionTitle(feature.uppercase())
-        StatusItem("Current Status", "Not configured")
-        Text(
-            "This feature is under development. It will only report results from supported Android APIs and connected cloud services.",
-            color = Muted,
-            fontSize = 13.sp
-        )
+        if (feature == "Security Scan") {
+            DeviceSecurityAudit()
+        } else {
+            StatusItem("Current Status", "Not configured")
+        }
+        if (feature != "Security Scan") {
+            Text(
+                "This feature is under development. It will only report results from supported Android APIs and connected cloud services.",
+                color = Muted,
+                fontSize = 13.sp
+            )
+        }
     }
 }
 
 @Composable
 fun Footer() {
     Text(
-        "GK-BHAI PHONE GUARD • VERSION 1.0.0",
+        "MALWARE ANALYSTS • VERSION 1.1.0",
         color = Muted,
         fontSize = 10.sp,
         textAlign = TextAlign.Center,
